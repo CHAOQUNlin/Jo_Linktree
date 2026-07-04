@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: transparent; color: #222; font-size: 13px; }
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid #B7A57A; }
+  .tab { padding: 10px 22px; cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #888; background: #f5f3ef; border: none; transition: all 0.15s; }
+  .tab.active { background: #1B2B3A; color: #B7A57A; }
+  .panel { display: none; padding: 20px; }
+  .panel.active { display: block; }
+
+  /* FORM PANEL */
+  .form-shell { background: white; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); overflow: hidden; max-width: 680px; margin: 0 auto; }
+  .form-header { background: #1B2B3A; padding: 20px 24px; border-top: 6px solid #B7A57A; }
+  .form-title { font-size: 20px; font-weight: 700; color: white; margin-bottom: 4px; }
+  .form-desc { font-size: 12px; color: #aaa; line-height: 1.5; }
+  .form-section { background: white; border: 1px solid #e0e0e0; border-radius: 4px; margin: 12px 16px; padding: 16px 20px; }
+  .section-title { font-size: 14px; font-weight: 700; color: #1B2B3A; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 14px; }
+  .form-q { margin-bottom: 16px; }
+  .form-q:last-child { margin-bottom: 0; }
+  .q-text { font-size: 13px; color: #333; margin-bottom: 4px; font-weight: 500; }
+  .q-req { color: #c0392b; margin-left: 2px; }
+  .q-hint { font-size: 11px; color: #999; margin-bottom: 5px; font-style: italic; }
+  .q-type { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #B7A57A; background: #faf6ee; border: 1px solid #e8d9bc; border-radius: 3px; padding: 2px 7px; margin-bottom: 5px; }
+  .q-input { width: 100%; border: none; border-bottom: 1px solid #ccc; padding: 5px 0; font-size: 12px; color: #999; background: transparent; }
+  .q-options { margin-top: 4px; }
+  .q-opt { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12px; color: #555; }
+  .radio-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #ccc; flex-shrink: 0; }
+  .check-box { width: 14px; height: 14px; border: 2px solid #ccc; border-radius: 2px; flex-shrink: 0; }
+  .settings-note { background: #f0f4f0; border-left: 3px solid #4CAF50; padding: 8px 12px; font-size: 11px; color: #444; border-radius: 0 3px 3px 0; margin: 0 16px 8px; line-height: 1.5; }
+  .settings-note b { color: #2e7d32; }
+  .section-divider { margin: 8px 16px; padding: 10px 14px; background: #f9f7f4; border: 1px dashed #B7A57A; border-radius: 4px; font-size: 11px; color: #888; }
+  .section-divider b { color: #1B2B3A; font-size: 12px; display: block; margin-bottom: 2px; }
+  .form-footer { background: #f5f3ef; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .submit-btn { background: #1B2B3A; color: white; border: none; padding: 9px 24px; border-radius: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; cursor: default; }
+  .form-note { font-size: 10px; color: #999; font-style: italic; }
+
+  /* REQUEST FORM (separate) */
+  .request-shell { background: white; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); overflow: hidden; max-width: 680px; margin: 16px auto 0; }
+  .req-header { background: #B7A57A; padding: 16px 24px; }
+  .req-title { font-size: 16px; font-weight: 700; color: #1B2B3A; }
+  .req-desc { font-size: 11px; color: #5a4a2a; margin-top: 3px; }
+
+  /* EMAIL PANEL */
+  .email-client { background: #f1f3f4; border-radius: 6px; overflow: hidden; max-width: 680px; margin: 0 auto; }
+  .email-chrome { background: #e8eaed; padding: 10px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #dadce0; }
+  .email-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .email-address { font-size: 11px; color: #888; background: white; border-radius: 12px; padding: 3px 12px; flex: 1; }
+  .email-body { background: white; }
+  .email-header-bar { background: #1B2B3A; padding: 0; }
+  .email-banner { background: #1B2B3A; padding: 28px 32px 20px; text-align: center; border-bottom: 3px solid #B7A57A; }
+  .email-logo { font-size: 14px; font-weight: 700; color: #B7A57A; letter-spacing: 0.12em; margin-bottom: 4px; }
+  .email-tagline { font-size: 10px; color: #7a8a96; letter-spacing: 0.08em; }
+  .email-content { padding: 28px 32px; }
+  .email-greeting { font-size: 15px; font-weight: 700; color: #1B2B3A; margin-bottom: 14px; }
+  .email-p { font-size: 13px; color: #444; line-height: 1.65; margin-bottom: 14px; }
+  .email-cta { text-align: center; margin: 24px 0; }
+  .email-btn { display: inline-block; background: #1B2B3A; color: white; padding: 12px 32px; border-radius: 3px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-decoration: none; }
+  .email-divider { border: none; border-top: 1px solid #eee; margin: 20px 0; }
+  .email-small { font-size: 11px; color: #999; line-height: 1.6; }
+  .email-sig { margin-top: 20px; padding-top: 16px; border-top: 2px solid #B7A57A; }
+  .email-sig-name { font-size: 14px; font-weight: 700; color: #1B2B3A; }
+  .email-sig-title { font-size: 11px; color: #B7A57A; letter-spacing: 0.06em; margin-top: 2px; }
+  .email-sig-contact { font-size: 11px; color: #666; margin-top: 6px; line-height: 1.7; }
+  .email-footer { background: #1B2B3A; padding: 14px 32px; text-align: center; font-size: 10px; color: #5a6a76; line-height: 1.6; }
+  .highlight-box { background: #faf6ee; border: 1px solid #e8d9bc; border-radius: 4px; padding: 12px 16px; margin: 14px 0; }
+  .highlight-box .h-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: #B7A57A; margin-bottom: 6px; }
+  .highlight-item { font-size: 12px; color: #333; margin-bottom: 4px; padding-left: 14px; position: relative; }
+  .highlight-item::before { content: "·"; position: absolute; left: 4px; color: #B7A57A; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <button class="tab active" onclick="showTab('gform')">GOOGLE FORM STRUCTURE</button>
+  <button class="tab" onclick="showTab('email')">DELIVERY EMAIL</button>
+</div>
+
+<!-- GOOGLE FORM PANEL -->
+<div id="gform" class="panel active">
+
+  <!-- VENDOR APPLICATION FORM -->
+  <div class="form-shell">
+    <div class="form-header">
+      <div class="form-title">Vendor Application — Jo Li | Compass</div>
+      <div class="form-desc">Applications are reviewed manually. We add only vendors who meet our quality standards and serve the luxury Bay Area market. Expect a response within 5–7 business days.</div>
+    </div>
+
+    <div class="section-divider"><b>SECTION 1 OF 4 — Business Basics</b>No section header needed in Google Forms — just start questions.</div>
+
+    <div class="form-section">
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">Business Name <span class="q-req">*</span></div>
+        <input class="q-input" placeholder="Your answer" readonly>
+      </div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">Your Name <span class="q-req">*</span></div>
+        <input class="q-input" placeholder="Your answer" readonly>
+      </div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">Phone Number <span class="q-req">*</span></div>
+        <input class="q-input" placeholder="Your answer" readonly>
+      </div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">Email Address <span class="q-req">*</span></div>
+        <input class="q-input" placeholder="Your answer" readonly>
+      </div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">Website URL</div>
+        <input class="q-input" placeholder="https://" readonly>
+      </div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">Instagram Handle</div>
+        <input class="q-input" placeholder="@" readonly>
+      </div>
+    </div>
+
+    <div class="section-divider"><b>SECTION 2 OF 4 — Specialty & Credentials</b>Add a "Section header" block in Google Forms titled "Your Specialty"</div>
+
+    <div class="form-section">
+      <div class="section-title">Your Specialty</div>
+      <div class="form-q">
+        <div class="q-type">DROPDOWN</div>
+        <div class="q-text">Service Category <span class="q-req">*</span></div>
+        <div class="q-options">
+          <div class="q-opt"><div class="radio-dot"></div> Staging</div>
+          <div class="q-opt"><div class="radio-dot"></div> Photography / Videography</div>
+          <div class="q-opt"><div class="radio-dot"></div> Landscaping / Garden Design</div>
+          <div class="q-opt"><div class="radio-dot"></div> Cleaning</div>
+          <div class="q-opt"><div class="radio-dot"></div> Painting (Interior / Exterior)</div>
+          <div class="q-opt"><div class="radio-dot"></div> Flooring</div>
+          <div class="q-opt"><div class="radio-dot"></div> General Contractor / Handyman</div>
+          <div class="q-opt"><div class="radio-dot"></div> Home Inspection</div>
+          <div class="q-opt"><div class="radio-dot"></div> Pest / Termite Inspection</div>
+          <div class="q-opt"><div class="radio-dot"></div> Electrician</div>
+          <div class="q-opt"><div class="radio-dot"></div> Plumber</div>
+          <div class="q-opt"><div class="radio-dot"></div> HVAC</div>
+          <div class="q-opt"><div class="radio-dot"></div> Moving / Storage</div>
+          <div class="q-opt"><div class="radio-dot"></div> Interior Design</div>
+          <div class="q-opt"><div class="radio-dot"></div> Pool / Spa</div>
+          <div class="q-opt"><div class="radio-dot"></div> Roofer</div>
+          <div class="q-opt"><div class="radio-dot"></div> Other</div>
+        </div>
+      </div>
+      <div class="form-q">
+        <div class="q-type">MULTIPLE CHOICE GRID — or CHECKBOXES</div>
+        <div class="q-text">Years in Business <span class="q-req">*</span></div>
+        <div class="q-options">
+          <div class="q-opt"><div class="radio-dot"></div> Less than 2 years</div>
+          <div class="q-opt"><div class="radio-dot"></div> 2–5 years</div>
+          <div class="q-opt"><div class="radio-dot"></div> 5–10 years</div>
+          <div class="q-opt"><div class="radio-dot"></div> 10+ years</div>
+        </div>
+      </div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">License or Certification Number</div>
+        <div class="q-hint">Required for contractors, inspectors, and licensed trades. Enter "N/A" if not applicable to your field.</div>
+        <input class="q-input" placeholder="Your answer or N/A" readonly>
+      </div>
+      <div class="form-q">
+        <div class="q-type">CHECKBOXES</div>
+        <div class="q-text">Primary Service Area <span class="q-req">*</span></div>
+        <div class="q-hint">Check all that apply</div>
+        <div class="q-options">
+          <div class="q-opt"><div class="check-box"></div> Palo Alto</div>
+          <div class="q-opt"><div class="check-box"></div> Los Altos / Los Altos Hills</div>
+          <div class="q-opt"><div class="check-box"></div> Menlo Park</div>
+          <div class="q-opt"><div class="check-box"></div> Atherton</div>
+          <div class="q-opt"><div class="check-box"></div> Cupertino</div>
+          <div class="q-opt"><div class="check-box"></div> Sunnyvale / Mountain View</div>
+          <div class="q-opt"><div class="check-box"></div> San Jose</div>
+          <div class="q-opt"><div class="check-box"></div> Full Bay Area</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"><b>SECTION 3 OF 4 — Quality & Reputation</b>Add a section header: "Your Reputation"</div>
+
+    <div class="form-section">
+      <div class="section-title">Your Reputation</div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">Google Business Profile Link <span class="q-req">*</span></div>
+        <div class="q-hint">Paste your full Google Maps / Google Business URL. We review ratings and reviews as part of our vetting process.</div>
+        <input class="q-input" placeholder="https://maps.google.com/..." readonly>
+      </div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">Portfolio or Project Gallery Link</div>
+        <input class="q-input" placeholder="https://" readonly>
+      </div>
+      <div class="form-q">
+        <div class="q-type">MULTIPLE CHOICE</div>
+        <div class="q-text">How many luxury properties ($2M+) have you serviced in the past 2 years? <span class="q-req">*</span></div>
+        <div class="q-options">
+          <div class="q-opt"><div class="radio-dot"></div> None</div>
+          <div class="q-opt"><div class="radio-dot"></div> 1–5</div>
+          <div class="q-opt"><div class="radio-dot"></div> 6–15</div>
+          <div class="q-opt"><div class="radio-dot"></div> 16–30</div>
+          <div class="q-opt"><div class="radio-dot"></div> 30+</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"><b>SECTION 4 OF 4 — References & Fit</b>Add a section header: "References & Final Details"</div>
+
+    <div class="form-section">
+      <div class="section-title">References & Final Details</div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">Agent or Client Reference #1 <span class="q-req">*</span></div>
+        <div class="q-hint">Name + phone or email. We may reach out to verify.</div>
+        <input class="q-input" placeholder="Your answer" readonly>
+      </div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">Agent or Client Reference #2</div>
+        <input class="q-input" placeholder="Your answer" readonly>
+      </div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">Referred by (if applicable)</div>
+        <div class="q-hint">Name of the agent or existing vendor who referred you</div>
+        <input class="q-input" placeholder="Your answer" readonly>
+      </div>
+      <div class="form-q">
+        <div class="q-type">PARAGRAPH</div>
+        <div class="q-text">What sets you apart in the luxury market? <span class="q-req">*</span></div>
+        <div class="q-hint">Be specific. This is the most important field in the application.</div>
+        <textarea class="q-input" style="height:60px;resize:none;border:1px solid #eee;padding:6px;" readonly placeholder="Long answer text"></textarea>
+      </div>
+      <div class="form-q">
+        <div class="q-type">SHORT ANSWER</div>
+        <div class="q-text">One-line description of your business</div>
+        <div class="q-hint">Max 120 characters. This appears on the list if you're approved.</div>
+        <input class="q-input" placeholder="e.g. Full-service luxury staging for Peninsula homes over $2M" readonly>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <div class="form-note">Never submit passwords or sensitive personal info.</div>
+      <button class="submit-btn">Submit</button>
+    </div>
+  </div>
+
+  <div class="settings-note" style="max-width:680px;margin:12px auto 0;">
+    <b>Google Forms settings to turn on:</b> Settings → Responses → "Collect email addresses" (automatic) · "Send responders a copy of their responses" OFF · Confirmation message: <i>"Thank you for applying. We review applications manually and will follow up within 5–7 business days."</i><br><br>
+    <b>Responses tab:</b> Link to a Google Sheet → this becomes your applicant database. Add a column called "STATUS" with values: Pending / Approved / Rejected. Add an "ADDED TO LIST" date column. That's your full workflow in one sheet.
+  </div>
+
+  <!-- REQUEST FORM -->
+  <div class="request-shell" style="margin-top:24px;">
+    <div class="req-header">
+      <div class="req-title">Get the Vendor List — Separate Form</div>
+      <div class="req-desc">Create a second, simpler Google Form for people who just want to receive the list</div>
+    </div>
+    <div style="padding:16px 20px;">
+      <div class="form-section" style="margin:0;">
+        <div class="form-q">
+          <div class="q-type">SHORT ANSWER</div>
+          <div class="q-text">Your Name <span class="q-req">*</span></div>
+          <input class="q-input" placeholder="Your answer" readonly>
+        </div>
+        <div class="form-q">
+          <div class="q-type">SHORT ANSWER</div>
+          <div class="q-text">Your Email Address <span class="q-req">*</span></div>
+          <input class="q-input" placeholder="Your answer" readonly>
+        </div>
+        <div class="form-q">
+          <div class="q-type">MULTIPLE CHOICE</div>
+          <div class="q-text">Are you…?</div>
+          <div class="q-options">
+            <div class="q-opt"><div class="radio-dot"></div> A homeowner thinking about selling</div>
+            <div class="q-opt"><div class="radio-dot"></div> A homeowner thinking about buying</div>
+            <div class="q-opt"><div class="radio-dot"></div> A current or past client of Jo's</div>
+            <div class="q-opt"><div class="radio-dot"></div> Just exploring</div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-note" style="margin:10px 0 0;">
+        <b>Confirmation message:</b> <i>"You're all set — check your inbox in the next few minutes for the vendor list. Questions? Reply to joq.li@compass.com."</i><br><br>
+        <b>Automation:</b> Use Google Forms + Gmail with a "canned response" / template, or connect to Zapier/Make to auto-send the email on submission. The "Are you…?" question tells you exactly who's in your pipeline — segment those homeowners.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL PANEL -->
+<div id="email" class="panel">
+  <div class="email-client">
+    <div class="email-chrome">
+      <div class="email-dot" style="background:#ff5f57"></div>
+      <div class="email-dot" style="background:#febc2e"></div>
+      <div class="email-dot" style="background:#28c840"></div>
+      <div class="email-address">📧 Gmail — joq.li@compass.com</div>
+    </div>
+    <div class="email-body">
+      <div style="padding:12px 20px; border-bottom:1px solid #eee; background:#fafafa;">
+        <div style="font-size:11px;color:#999;margin-bottom:3px;">FROM: Jo Li &lt;joq.li@compass.com&gt;</div>
+        <div style="font-size:11px;color:#999;margin-bottom:3px;">TO: [Requester Email]</div>
+        <div style="font-size:13px;font-weight:700;color:#222;">Your Vendor List — Jo Li | Compass</div>
+      </div>
+      <div class="email-banner">
+        <div class="email-logo">JO Q. LI  ·  COMPASS</div>
+        <div class="email-tagline">STANFORD CIRCLE  ·  LOS ALTOS  ·  PALO ALTO  ·  MENLO PARK</div>
+      </div>
+      <div class="email-content">
+        <div class="email-greeting">Hi [First Name],</div>
+        <div class="email-p">Thanks for reaching out — here's the vendor list you requested.</div>
+        <div class="email-p">Every vendor on this list has been personally vetted. I only include people I would hire for my own listings, which means they've been reviewed against my standards for quality of work, reliability, communication, and experience in the luxury Bay Area market.</div>
+
+        <div class="highlight-box">
+          <div class="h-label">WHAT'S INSIDE</div>
+          <div class="highlight-item">Staging, photography, landscaping, and pre-listing prep</div>
+          <div class="highlight-item">Licensed tradespeople: contractors, electricians, plumbers, roofers</div>
+          <div class="highlight-item">Inspectors: home, pest, sewer lateral, pool</div>
+          <div class="highlight-item">Moving, cleanout, and transition services</div>
+          <div class="highlight-item">Each entry includes direct contact info and a brief description</div>
+        </div>
+
+        <div class="email-cta">
+          <a class="email-btn" href="#">ACCESS THE VENDOR LIST →</a>
+        </div>
+
+        <div class="email-small" style="text-align:center;margin-bottom:20px;">Link opens a shared Google Sheet — no login required. Bookmarking it is fine; it stays current as I add and update vendors.</div>
+
+        <hr class="email-divider">
+
+        <div class="email-p">If you're thinking about buying or selling in Los Altos, Palo Alto, or the surrounding area — I'd love to connect. I work with a small number of clients at a time, which means when I take on a listing, it gets my full attention.</div>
+        <div class="email-p">Feel free to reply directly to this email, or book a call below.</div>
+
+        <div class="email-cta">
+          <a class="email-btn" style="background:#B7A57A;" href="#">BOOK A 15-MINUTE CALL</a>
+        </div>
+
+        <div class="email-sig">
+          <div class="email-sig-name">Jo Q. Li</div>
+          <div class="email-sig-title">REALTOR  ·  COMPASS  ·  DRE #02250558</div>
+          <div class="email-sig-contact">
+            📱 650-880-8887<br>
+            ✉️ joq.li@compass.com<br>
+            RealTrends Top 1.5% Nationwide  ·  J.D.  ·  LL.M. in Taxation
+          </div>
+        </div>
+      </div>
+      <div class="email-footer">
+        You're receiving this because you requested Jo Li's trusted vendor list.<br>
+        Questions? Reply to joq.li@compass.com · Compass Real Estate · DRE #02250558
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-note" style="max-width:680px;margin:12px auto 0;">
+    <b>How to automate this:</b> Two options — (1) Free: Google Forms → Google Sheets → Zapier free tier → Gmail template auto-sends on new row. Takes about 20 min to set up. (2) Simpler: Set the Google Form confirmation page to include the list link directly (no email needed, but you lose the contact capture). Option 1 is better — you want their email.<br><br>
+    <b>The booking link:</b> Drop your Calendly, Cal.com, or Compass scheduling link into the "Book a Call" button. This turns every vendor list request into a potential showing or listing consult.
+  </div>
+</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
